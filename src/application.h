@@ -1,4 +1,3 @@
-
 class arenaAll
 {
        
@@ -9,8 +8,8 @@ public:
     static constexpr size_t pool_size = 65536;
     void run();
     void allocate();
+    void clear();
     
-
 
 private:
 

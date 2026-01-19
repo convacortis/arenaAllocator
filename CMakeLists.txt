@@ -5,6 +5,6 @@ project(arenaAllocator
     LANGUAGES CXX   
 )
 
-add_executable(linAll 
+add_executable(arAll 
     src/application.cpp
 )
