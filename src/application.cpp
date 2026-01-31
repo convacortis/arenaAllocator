@@ -1,7 +1,10 @@
 #include <iostream>
 #include <stdint.h>
 #include <memory>
+#include "logging.h"
 #include "application.h"
+
+
 
 // allocation tracker
 struct allocationMetrics
@@ -17,15 +20,17 @@ void* operator new(size_t size)
 {
     s_allocationMetrics.totalAllocated += size;
     
-    std::cout << "allocating " << size <<  " bytes." << std::endl;
+    LOG_MEMORY("Allocating: %d bytes", size);
     return malloc(size);
 }
+
+// these currently dont work
 
 void operator delete(void* memory, size_t size)
 {
     s_allocationMetrics.totalFreed += size;
     
-    std::cout << "freeing " << size <<  " bytes." << std::endl;
+    LOG_MEMORY("Freeing: %d bytes", size);
     free(memory);
 }
 
@@ -33,37 +38,48 @@ void operator delete[](void* memory, size_t size)
 {
     s_allocationMetrics.totalFreed += size;
     
-    std::cout << "freeing array of " << size << " bytes." << std::endl;
+    LOG_MEMORY("Freeing array of: %d bytes", size);
+
     free(memory);
 }
 
+
+
 static void printMemoryUsage()
 {
-    std::cout << "memory usage: " << s_allocationMetrics.currentUsage() << " bytes" << std::endl;
+    LOG_MEMORY("Memory usage: %d bytes", s_allocationMetrics);
 }
+
+
+
+
 
 // constructor and destructor of arena
 arenaAll::arenaAll()
 {
-    m_buffer = new uint8_t[pool_size];
+    m_buffer = new char[pool_size];
     m_offset = 0;
-    std::cout << "it worked" << std::endl;
+    LOG_INFO("it worked");
 }
 arenaAll::~arenaAll()
 {
-    delete[] m_buffer;
-    std::cout << "its done :3" << std::endl;
+    ::operator delete(m_buffer);
+    m_buffer = nullptr;
+
+    if(!m_buffer) { LOG_MEMORY("successfully deleted"); }
+    else { LOG_ERROR("memory deletion not successfull");}   
+    
+    LOG_INFO("its done :3");
 }
 
 
 // functionality of arena
-void arenaAll::run()
+void arenaAll::allocate(std::size_t size, std::size_t alignment)
 {
+    char* current_ptr = m_buffer + m_offset;
 
-}
 
-void arenaAll::allocate()
-{
+
 
 }
 
@@ -78,8 +94,7 @@ int main()
 {
 
     printMemoryUsage();
-    arenaAll* app = new arenaAll();    
-    app->run();
+    arenaAll* app = new arenaAll();
     printMemoryUsage();
     delete app;
     printMemoryUsage();
